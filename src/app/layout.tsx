@@ -54,16 +54,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </p>
         </div>
         <div className="footer-links-wrap">
-          <nav className="footer-nav" aria-label="Tautan layanan publik">
-            <Link href="/">Dashboard</Link>
-            <Link href="/analitik">Analitik</Link>
-            <Link href="/wilayah">Wilayah</Link>
-            <Link href="/lapor">Buat Laporan</Link>
-            <Link href="/cek-status">Cek Status</Link>
-            <Link href="/panduan">Panduan</Link>
-            <Link href="/admin" className="footer-staff-link">
-              {admin ? "Ruang Moderasi" : "Masuk Admin"}
-            </Link>
+          <nav className="footer-nav" aria-label={admin ? "Tautan administrasi" : "Tautan layanan publik"}>
+            {admin ? (
+              <>
+                <Link href="/admin">Moderasi Laporan</Link>
+                <Link href="/admin/audit">Log Audit</Link>
+                <Link href="/admin/ekspor">Ekspor Data</Link>
+                <Link href="/admin/pengaturan">Pengaturan</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/">Dashboard</Link>
+                <Link href="/analitik">Analitik</Link>
+                <Link href="/wilayah">Wilayah</Link>
+                <Link href="/lapor">Buat Laporan</Link>
+                <Link href="/cek-status">Cek Status</Link>
+                <Link href="/panduan">Panduan</Link>
+                <Link href="/admin/login" className="footer-staff-link">
+                  Masuk Admin
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </div>

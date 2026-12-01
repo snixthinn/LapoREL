@@ -36,12 +36,53 @@ const CITIZEN_LINKS = [
   { href: "/panduan", label: "Panduan & Metodologi", Icon: IconBook },
 ] as const;
 
-const ADMIN_LINKS = [
+const ADMIN_OPS_LINKS = [
   { href: "/admin", label: "Moderasi Laporan", Icon: IconShield },
   { href: "/admin/audit", label: "Log Audit Moderasi", Icon: IconAudit },
+] as const;
+
+const ADMIN_SYSTEM_LINKS = [
   { href: "/admin/ekspor", label: "Laporan & Ekspor", Icon: IconExport },
   { href: "/admin/pengaturan", label: "Pengaturan & Akun", Icon: IconSettings },
 ] as const;
+
+type NavLinkItem = { href: string; label: string; Icon: (p: { className?: string }) => React.ReactNode };
+
+function SidebarSection({
+  title,
+  items,
+  isActive,
+  collapsed,
+  onNavigate,
+}: {
+  title: string;
+  items: readonly NavLinkItem[];
+  isActive: (href: string) => boolean;
+  collapsed: boolean;
+  onNavigate: () => void;
+}) {
+  return (
+    <>
+      <div className="sidebar-section-label">{title}</div>
+      <ul className="sidebar-list">
+        {items.map(({ href, label, Icon }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="sidebar-link"
+              aria-current={isActive(href) ? "page" : undefined}
+              title={collapsed ? label : undefined}
+              onClick={onNavigate}
+            >
+              <Icon className="sidebar-link-icon" />
+              <span className="sidebar-link-label">{label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 export function AppShell({
   adminEmail,
@@ -132,11 +173,11 @@ export function AppShell({
           {drawerOpen ? <IconClose /> : <IconMenu />}
         </button>
 
-        <Link href="/" className="brand" onClick={() => setDrawerOpen(false)}>
+        <Link href={adminEmail ? "/admin" : "/"} className="brand" onClick={() => setDrawerOpen(false)}>
           <BrandMark className="brand-mark" />
           <span className="brand-text">
             <span className="brand-name">LapoRel</span>
-            <small>Civic Intelligence</small>
+            <small>{adminEmail ? "Panel Administrasi" : "Civic Intelligence"}</small>
           </span>
         </Link>
 
@@ -162,11 +203,11 @@ export function AppShell({
         aria-label="Navigasi samping utama"
       >
         <div className="sidebar-brand-row">
-          <Link href="/" className="brand sidebar-brand" onClick={() => setDrawerOpen(false)}>
+          <Link href={adminEmail ? "/admin" : "/"} className="brand sidebar-brand" onClick={() => setDrawerOpen(false)}>
             <BrandMark className="brand-mark" />
             <span className="brand-text">
               <span className="brand-name">LapoRel</span>
-              <small>Civic Intelligence</small>
+              <small>{adminEmail ? "Panel Administrasi" : "Civic Intelligence"}</small>
             </span>
           </Link>
 
@@ -192,63 +233,41 @@ export function AppShell({
         </div>
 
         <nav className="sidebar-nav" aria-label="Navigasi utama">
-          <div className="sidebar-section-label">Pemantauan</div>
-          <ul className="sidebar-list">
-            {MONITORING_LINKS.map(({ href, label, Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="sidebar-link"
-                  aria-current={isActive(href) ? "page" : undefined}
-                  title={collapsed ? label : undefined}
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <Icon className="sidebar-link-icon" />
-                  <span className="sidebar-link-label">{label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="sidebar-divider" aria-hidden="true" />
-          <div className="sidebar-section-label">Layanan Warga</div>
-          <ul className="sidebar-list">
-            {CITIZEN_LINKS.map(({ href, label, Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="sidebar-link"
-                  aria-current={isActive(href) ? "page" : undefined}
-                  title={collapsed ? label : undefined}
-                  onClick={() => setDrawerOpen(false)}
-                >
-                  <Icon className="sidebar-link-icon" />
-                  <span className="sidebar-link-label">{label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          {adminEmail && (
+          {adminEmail ? (
             <>
+              <SidebarSection
+                title="Operasional Moderasi"
+                items={ADMIN_OPS_LINKS}
+                isActive={isActive}
+                collapsed={collapsed}
+                onNavigate={() => setDrawerOpen(false)}
+              />
               <div className="sidebar-divider" aria-hidden="true" />
-              <div className="sidebar-section-label">Administrasi</div>
-              <ul className="sidebar-list">
-                {ADMIN_LINKS.map(({ href, label, Icon }) => (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      className="sidebar-link"
-                      aria-current={isActive(href) ? "page" : undefined}
-                      title={collapsed ? label : undefined}
-                      onClick={() => setDrawerOpen(false)}
-                    >
-                      <Icon className="sidebar-link-icon" />
-                      <span className="sidebar-link-label">{label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <SidebarSection
+                title="Pelaporan &amp; Sistem"
+                items={ADMIN_SYSTEM_LINKS}
+                isActive={isActive}
+                collapsed={collapsed}
+                onNavigate={() => setDrawerOpen(false)}
+              />
+            </>
+          ) : (
+            <>
+              <SidebarSection
+                title="Pemantauan"
+                items={MONITORING_LINKS}
+                isActive={isActive}
+                collapsed={collapsed}
+                onNavigate={() => setDrawerOpen(false)}
+              />
+              <div className="sidebar-divider" aria-hidden="true" />
+              <SidebarSection
+                title="Layanan Warga"
+                items={CITIZEN_LINKS}
+                isActive={isActive}
+                collapsed={collapsed}
+                onNavigate={() => setDrawerOpen(false)}
+              />
             </>
           )}
         </nav>
