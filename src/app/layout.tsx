@@ -45,37 +45,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span className="footer-tag">Civic Intelligence · Pemantauan Wilayah</span>
             </div>
           </div>
-          <p>
-            Sistem pemantauan wilayah berbasis observasi masyarakat. Statistik publik hanya menghitung laporan yang
-            telah lolos proses verifikasi administrator.
+          <p className="footer-desc">
+            Sistem pemantauan wilayah nasional berbasis observasi masyarakat. Seluruh statistik dan peta publik hanya
+            menampilkan laporan yang telah lolos verifikasi moderator dengan perlindungan privasi pelapor serta
+            penyimpanan bukti terisolasi.
           </p>
+          <ul className="footer-highlights" aria-label="Standar data dan referensi">
+            <li>Referensi wilayah: Kemendagri (34 provinsi)</li>
+            <li>Batas provinsi: BIG / Dukcapil</li>
+            <li>Jumlah laporan bukan prevalensi penggunaan</li>
+          </ul>
           <p className="footer-meta">
-            Referensi wilayah: Kemendagri (34 provinsi) · Batas provinsi: BIG/Dukcapil · Jumlah laporan bukan prevalensi penggunaan.
-          </p>
-        </div>
-        <div className="footer-links-wrap">
-          <nav className="footer-nav" aria-label={admin ? "Tautan administrasi" : "Tautan layanan publik"}>
-            {admin ? (
+            LapoRel · Platform Intelijen Kewilayahan Indonesia
+            {!admin && (
               <>
-                <Link href="/admin">Moderasi Laporan</Link>
-                <Link href="/admin/audit">Log Audit</Link>
-                <Link href="/admin/ekspor">Ekspor Data</Link>
-                <Link href="/admin/pengaturan">Pengaturan</Link>
-              </>
-            ) : (
-              <>
-                <Link href="/">Dashboard</Link>
-                <Link href="/analitik">Analitik</Link>
-                <Link href="/wilayah">Wilayah</Link>
-                <Link href="/lapor">Buat Laporan</Link>
-                <Link href="/cek-status">Cek Status</Link>
-                <Link href="/panduan">Panduan</Link>
-                <Link href="/admin/login" className="footer-staff-link">
+                {" · "}
+                <Link href="/admin/login" className="footer-staff-inline">
                   Masuk Admin
                 </Link>
               </>
             )}
-          </nav>
+          </p>
         </div>
       </div>
     </footer>
