@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowsClockwise,
+  BookOpen,
   Buildings,
   CaretDown,
   CaretLeft,
@@ -12,12 +13,16 @@ import {
   Check,
   CheckCircle,
   Clock,
+  ClockCounterClockwise,
+  Compass,
   Copy,
   DownloadSimple,
+  Export,
   Eye,
   EyeSlash,
   FileText,
   Info,
+  Key,
   List,
   Lock,
   MagnifyingGlass,
@@ -29,8 +34,12 @@ import {
   ShieldCheck,
   SidebarSimple,
   SignOut,
+  SlidersHorizontal,
   Table,
+  TrendUp,
   UploadSimple,
+  UserPlus,
+  Users,
   WarningCircle,
   X,
   XCircle,
@@ -76,6 +85,15 @@ export const IconPaperclip = (p: P) => <Paperclip className={cn(p.className)} ar
 export const IconChartBar = (p: P) => <ChartBar className={cn(p.className)} aria-hidden="true" />;
 export const IconWarning = (p: P) => <WarningCircle className={cn(p.className)} aria-hidden="true" />;
 export const IconBuildings = (p: P) => <Buildings className={cn(p.className)} aria-hidden="true" />;
+export const IconTrendUp = (p: P) => <TrendUp className={cn(p.className)} aria-hidden="true" />;
+export const IconCompass = (p: P) => <Compass className={cn(p.className)} aria-hidden="true" />;
+export const IconBook = (p: P) => <BookOpen className={cn(p.className)} aria-hidden="true" />;
+export const IconAudit = (p: P) => <ClockCounterClockwise className={cn(p.className)} aria-hidden="true" />;
+export const IconExport = (p: P) => <Export className={cn(p.className)} aria-hidden="true" />;
+export const IconSettings = (p: P) => <SlidersHorizontal className={cn(p.className)} aria-hidden="true" />;
+export const IconUsers = (p: P) => <Users className={cn(p.className)} aria-hidden="true" />;
+export const IconUserPlus = (p: P) => <UserPlus className={cn(p.className)} aria-hidden="true" />;
+export const IconKey = (p: P) => <Key className={cn(p.className)} aria-hidden="true" />;
 
 /** LapoRel emblem: concentric signal arches rising into a dual navy-and-teal plume. */
 export function BrandMark({ className }: P) {

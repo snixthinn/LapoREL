@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { INTENSITIES, type Intensity, type Period } from "@/lib/constants";
+import { AREA_CONTEXTS, INTENSITIES, type Intensity, type Period } from "@/lib/constants";
 import type { Prisma } from "@prisma/client";
 
 const DAY = 86_400_000;
@@ -157,4 +157,73 @@ export async function getAdminOverview() {
     db.report.count(),
   ]);
   return { pending, today, verified, rejected, total };
+}
+
+/** Aggregated trend timeline and context matrix for verified public reports. */
+export async function getPublicAnalytics(period: Period) {
+  const verified: Prisma.ReportWhereInput = { ...periodWhere(period), status: "VERIFIED" };
+  const [dashboard, timelineRows, contextIntensityRows] = await Promise.all([
+    getPublicDashboard(period),
+    db.report.findMany({
+      where: verified,
+      select: { createdAt: true, intensity: true },
+      orderBy: { createdAt: "asc" },
+    }),
+    db.report.groupBy({
+      by: ["areaContext", "intensity"],
+      where: verified,
+      _count: { _all: true },
+    }),
+  ]);
+
+  const useMonthly = period === "365d" || period === "all";
+  const bucketMap = new Map<string, { key: string; label: string; low: number; medium: number; high: number; total: number }>();
+
+  for (const row of timelineRows) {
+    const dt = new Date(row.createdAt);
+    const key = useMonthly ? dt.toISOString().slice(0, 7) : dt.toISOString().slice(0, 10);
+    const label = useMonthly
+      ? dt.toLocaleDateString("id-ID", { month: "short", year: "2-digit" })
+      : dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+    const entry = bucketMap.get(key) ?? { key, label, low: 0, medium: 0, high: 0, total: 0 };
+    if (row.intensity === "LOW") entry.low += 1;
+    else if (row.intensity === "MEDIUM") entry.medium += 1;
+    else if (row.intensity === "HIGH") entry.high += 1;
+    entry.total += 1;
+    bucketMap.set(key, entry);
+  }
+
+  const timeline = [...bucketMap.values()].slice(useMonthly ? -12 : -14);
+
+  const contextMap = new Map<string, { low: number; medium: number; high: number; total: number }>();
+  for (const ctx of AREA_CONTEXTS) {
+    contextMap.set(ctx, { low: 0, medium: 0, high: 0, total: 0 });
+  }
+  for (const r of contextIntensityRows) {
+    const entry = contextMap.get(r.areaContext) ?? { low: 0, medium: 0, high: 0, total: 0 };
+    const n = r._count._all;
+    if (r.intensity === "LOW") entry.low += n;
+    else if (r.intensity === "MEDIUM") entry.medium += n;
+    else if (r.intensity === "HIGH") entry.high += n;
+    entry.total += n;
+    contextMap.set(r.areaContext, entry);
+  }
+
+  const contextMatrix = [...contextMap.entries()]
+    .map(([context, counts]) => ({
+      context,
+      ...counts,
+      share: dashboard.overview.verified ? (counts.total / dashboard.overview.verified) * 100 : 0,
+    }))
+    .sort((a, b) => b.total - a.total);
+
+  return {
+    period,
+    overview: dashboard.overview,
+    intensityBreakdown: dashboard.intensityBreakdown,
+    granularity: useMonthly ? "monthly" : "daily",
+    timeline,
+    contextMatrix,
+    topProvinces: dashboard.topProvinces,
+  };
 }

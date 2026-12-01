@@ -74,6 +74,36 @@ export const dashboardQuerySchema = z.object({
   period: z.enum(PERIODS).default("all"),
 });
 
+export const auditQuerySchema = z.object({
+  action: z.enum(["VERIFY", "REJECT"]).optional(),
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+});
+
+export const adminExportQuerySchema = z.object({
+  status: z.enum(STATUSES).optional(),
+  provinceId: z.string().optional(),
+  period: z.enum(PERIODS).default("all"),
+  format: z.enum(["csv", "json"]).default("csv"),
+  download: z.enum(["0", "1"]).default("0"),
+});
+
+export const createAdminSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Email administrator tidak valid."),
+  password: z
+    .string({ error: "Kata sandi wajib diisi." })
+    .min(10, "Kata sandi minimal 10 karakter.")
+    .max(128, "Kata sandi maksimal 128 karakter."),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string({ error: "Kata sandi saat ini wajib diisi." }).min(1, "Kata sandi saat ini wajib diisi."),
+  newPassword: z
+    .string({ error: "Kata sandi baru wajib diisi." })
+    .min(10, "Kata sandi baru minimal 10 karakter.")
+    .max(128, "Kata sandi baru maksimal 128 karakter."),
+});
+
 /** Converts zod issues to a { field: message } map (first message per field). */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

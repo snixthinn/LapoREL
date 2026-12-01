@@ -6,22 +6,41 @@ import { useEffect, useState } from "react";
 import {
   BrandMark,
   IconArrowLeft,
+  IconAudit,
+  IconBook,
   IconCaretLeft,
   IconCaretRight,
   IconClose,
+  IconCompass,
+  IconExport,
   IconLock,
   IconMap,
   IconMenu,
   IconPencil,
   IconSearch,
+  IconSettings,
   IconShield,
   IconSignOut,
+  IconTrendUp,
 } from "./ui/Icons";
 
-const CITIZEN_LINKS = [
+const MONITORING_LINKS = [
   { href: "/", label: "Dashboard", Icon: IconMap },
+  { href: "/analitik", label: "Analitik & Tren", Icon: IconTrendUp },
+  { href: "/wilayah", label: "Direktori Wilayah", Icon: IconCompass },
+] as const;
+
+const CITIZEN_LINKS = [
   { href: "/lapor", label: "Buat Laporan", Icon: IconPencil },
   { href: "/cek-status", label: "Cek Status", Icon: IconSearch },
+  { href: "/panduan", label: "Panduan & Metodologi", Icon: IconBook },
+] as const;
+
+const ADMIN_LINKS = [
+  { href: "/admin", label: "Moderasi Laporan", Icon: IconShield },
+  { href: "/admin/audit", label: "Log Audit Moderasi", Icon: IconAudit },
+  { href: "/admin/ekspor", label: "Laporan & Ekspor", Icon: IconExport },
+  { href: "/admin/pengaturan", label: "Pengaturan & Akun", Icon: IconSettings },
 ] as const;
 
 export function AppShell({
@@ -42,7 +61,8 @@ export function AppShell({
   const isStaffRoute = pathname.startsWith("/admin");
   const inAdmin = isStaffRoute && !isLoginRoute;
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/" || href === "/admin" ? pathname === href : pathname.startsWith(href);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -172,7 +192,26 @@ export function AppShell({
         </div>
 
         <nav className="sidebar-nav" aria-label="Navigasi utama">
-          <div className="sidebar-section-label">Portal Publik</div>
+          <div className="sidebar-section-label">Pemantauan</div>
+          <ul className="sidebar-list">
+            {MONITORING_LINKS.map(({ href, label, Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="sidebar-link"
+                  aria-current={isActive(href) ? "page" : undefined}
+                  title={collapsed ? label : undefined}
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <Icon className="sidebar-link-icon" />
+                  <span className="sidebar-link-label">{label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="sidebar-divider" aria-hidden="true" />
+          <div className="sidebar-section-label">Layanan Warga</div>
           <ul className="sidebar-list">
             {CITIZEN_LINKS.map(({ href, label, Icon }) => (
               <li key={href}>
@@ -195,18 +234,20 @@ export function AppShell({
               <div className="sidebar-divider" aria-hidden="true" />
               <div className="sidebar-section-label">Administrasi</div>
               <ul className="sidebar-list">
-                <li>
-                  <Link
-                    href="/admin"
-                    className="sidebar-link"
-                    aria-current={inAdmin ? "page" : undefined}
-                    title={collapsed ? "Moderasi Laporan" : undefined}
-                    onClick={() => setDrawerOpen(false)}
-                  >
-                    <IconShield className="sidebar-link-icon" />
-                    <span className="sidebar-link-label">Moderasi Laporan</span>
-                  </Link>
-                </li>
+                {ADMIN_LINKS.map(({ href, label, Icon }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="sidebar-link"
+                      aria-current={isActive(href) ? "page" : undefined}
+                      title={collapsed ? label : undefined}
+                      onClick={() => setDrawerOpen(false)}
+                    >
+                      <Icon className="sidebar-link-icon" />
+                      <span className="sidebar-link-label">{label}</span>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </>
           )}
