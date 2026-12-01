@@ -115,10 +115,10 @@ export function AnalyticsClient() {
             </div>
           </div>
 
-          <div className="civic-notice" role="note">
-            <span className="civic-notice-badge">
+          <div className="hero-guardrail" role="note">
+            <span className="hero-guardrail-badge">
               <IconInfo />
-              Catatan Data
+              <span>Catatan Data</span>
             </span>
             <p>
               <strong>{TRANSPARENCY_NOTE}</strong> Grafik tren disusun dari laporan terverifikasi untuk periode{" "}

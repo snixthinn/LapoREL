@@ -10,7 +10,22 @@ import {
   IconShield,
   IconWarning,
 } from "@/components/ui/Icons";
-import { AREA_CONTEXTS, INTENSITIES, INTENSITY_HINT, INTENSITY_LABEL, TRANSPARENCY_NOTE } from "@/lib/constants";
+import { MAP_COLORS } from "@/components/dashboard/types";
+import { AREA_CONTEXTS, INTENSITIES, INTENSITY_HINT, INTENSITY_LABEL, TRANSPARENCY_NOTE, type Intensity } from "@/lib/constants";
+
+const INTENSITY_MAP_COLOR: Record<Intensity, string> = {
+  LOW: MAP_COLORS[1],
+  MEDIUM: MAP_COLORS[2],
+  HIGH: MAP_COLORS[3],
+};
+
+const MAP_LEGEND_ITEMS = [
+  { label: "Tidak ada laporan (0)", color: MAP_COLORS[0] },
+  { label: "Rendah (1–3)", color: MAP_COLORS[1] },
+  { label: "Sedang (4–5)", color: MAP_COLORS[2] },
+  { label: "Tinggi (6–7)", color: MAP_COLORS[3] },
+  { label: "Tertinggi (8+)", color: MAP_COLORS[4] },
+] as const;
 
 export const metadata: Metadata = { title: "Panduan & Metodologi" };
 
@@ -39,10 +54,10 @@ export default function GuidePage() {
             </div>
           </div>
 
-          <div className="civic-notice" role="note">
-            <span className="civic-notice-badge">
+          <div className="hero-guardrail" role="note">
+            <span className="hero-guardrail-badge">
               <IconInfo />
-              Prinsip Utama
+              <span>Prinsip Utama</span>
             </span>
             <p>
               <strong>{TRANSPARENCY_NOTE}</strong> Seluruh angka publik pada portal ini hanya berasal dari laporan yang
@@ -132,13 +147,33 @@ export default function GuidePage() {
                 {INTENSITIES.map((level) => (
                   <div key={level} className="guide-tier-item">
                     <div className="guide-tier-head">
-                      <i className={`swatch-dot int-${level}`} aria-hidden="true" />
+                      <span
+                        className="guide-map-swatch"
+                        style={{ backgroundColor: INTENSITY_MAP_COLOR[level] }}
+                        aria-hidden="true"
+                      />
                       <strong>{INTENSITY_LABEL[level]}</strong>
                       <span className="mono muted">{level}</span>
                     </div>
                     <p>Perkiraan skala pengamatan: {INTENSITY_HINT[level]} di titik lokasi yang dilaporkan.</p>
                   </div>
                 ))}
+              </div>
+
+              <div className="guide-map-legend" aria-label="Skala warna peta sebaran dashboard">
+                <span className="guide-map-legend-title">Skala Warna Peta Dashboard (Jumlah Laporan Terverifikasi)</span>
+                <div className="guide-map-legend-row">
+                  {MAP_LEGEND_ITEMS.map((item) => (
+                    <span key={item.label} className="guide-map-pill">
+                      <span
+                        className="guide-map-swatch"
+                        style={{ backgroundColor: item.color }}
+                        aria-hidden="true"
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </article>
