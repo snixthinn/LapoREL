@@ -261,7 +261,7 @@ export function AdminExportClient({
             </EmptyState>
           ) : (
             <div className="table-wrap">
-              <table className="data-table">
+              <table className="data">
                 <thead>
                   <tr>
                     <th>Kode</th>
@@ -276,11 +276,15 @@ export function AdminExportClient({
                 <tbody>
                   {data.preview.map((row) => (
                     <tr key={row.code}>
-                      <td className="mono">{row.code}</td>
-                      <td className="num">{formatDateTime(row.createdAt)}</td>
+                      <td className="mono" style={{ whiteSpace: "nowrap" }}>
+                        {row.code}
+                      </td>
+                      <td className="num" style={{ whiteSpace: "nowrap" }}>
+                        {formatDateTime(row.createdAt)}
+                      </td>
                       <td>
                         <strong>{titleCase(row.province.name)}</strong>
-                        <div className="hint">{titleCase(row.regency.name)}</div>
+                        <span className="cell-sub">{titleCase(row.regency.name)}</span>
                       </td>
                       <td>{row.areaContext}</td>
                       <td>

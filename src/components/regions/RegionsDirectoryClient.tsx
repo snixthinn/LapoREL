@@ -191,12 +191,12 @@ export function RegionsDirectoryClient() {
                 </EmptyState>
               ) : (
                 <div className="table-wrap">
-                  <table className="data-table dir-table">
+                  <table className="data dir-table">
                     <thead>
                       <tr>
                         <th>Kode</th>
                         <th>Provinsi</th>
-                        <th className="num">Terverifikasi</th>
+                        <th className="right">Terverifikasi</th>
                         <th>Intensitas Dominan</th>
                       </tr>
                     </thead>
@@ -212,7 +212,7 @@ export function RegionsDirectoryClient() {
                           <td>
                             <strong>{titleCase(p.name)}</strong>
                           </td>
-                          <td className="num">
+                          <td className="right num">
                             <strong>{p.count.toLocaleString("id-ID")}</strong>
                           </td>
                           <td>

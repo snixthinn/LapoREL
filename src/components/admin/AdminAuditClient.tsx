@@ -220,7 +220,7 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
           ) : (
             <>
               <div className="table-wrap">
-                <table className="data-table">
+                <table className="data">
                   <thead>
                     <tr>
                       <th>Waktu</th>

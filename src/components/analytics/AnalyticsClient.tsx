@@ -289,15 +289,15 @@ export function AnalyticsClient() {
                       </div>
                     </header>
                     <div className="table-wrap">
-                      <table className="data-table">
+                      <table className="data">
                         <thead>
                           <tr>
                             <th>Konteks Area</th>
-                            <th className="num">Rendah</th>
-                            <th className="num">Sedang</th>
-                            <th className="num">Tinggi</th>
-                            <th className="num">Total</th>
-                            <th className="num">Porsi</th>
+                            <th className="right">Rendah</th>
+                            <th className="right">Sedang</th>
+                            <th className="right">Tinggi</th>
+                            <th className="right">Total</th>
+                            <th className="right">Porsi</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -306,13 +306,13 @@ export function AnalyticsClient() {
                               <td>
                                 <strong>{c.context}</strong>
                               </td>
-                              <td className="num">{c.low.toLocaleString("id-ID")}</td>
-                              <td className="num">{c.medium.toLocaleString("id-ID")}</td>
-                              <td className="num">{c.high.toLocaleString("id-ID")}</td>
-                              <td className="num">
+                              <td className="right num">{c.low.toLocaleString("id-ID")}</td>
+                              <td className="right num">{c.medium.toLocaleString("id-ID")}</td>
+                              <td className="right num">{c.high.toLocaleString("id-ID")}</td>
+                              <td className="right num">
                                 <strong>{c.total.toLocaleString("id-ID")}</strong>
                               </td>
-                              <td className="num muted">{formatPercent(c.share)}</td>
+                              <td className="right num muted">{formatPercent(c.share)}</td>
                             </tr>
                           ))}
                         </tbody>

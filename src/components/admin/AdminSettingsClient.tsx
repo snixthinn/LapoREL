@@ -144,14 +144,14 @@ export function AdminSettingsClient({ adminEmail }: { adminEmail: string }) {
             <ErrorState message={error} onRetry={load} />
           ) : data ? (
             <div className="table-wrap">
-              <table className="data-table">
+              <table className="data">
                 <thead>
                   <tr>
                     <th>Email Administrator</th>
                     <th>Peran</th>
                     <th>Terdaftar Sejak</th>
-                    <th className="num">Laporan Ditinjau</th>
-                    <th className="num">Log Aksi</th>
+                    <th className="right">Laporan Ditinjau</th>
+                    <th className="right">Log Aksi</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -168,8 +168,8 @@ export function AdminSettingsClient({ adminEmail }: { adminEmail: string }) {
                       </td>
                       <td className="mono">{u.role}</td>
                       <td className="num">{formatDateTime(u.createdAt)}</td>
-                      <td className="num">{u._count.reviewed.toLocaleString("id-ID")}</td>
-                      <td className="num">{u._count.moderations.toLocaleString("id-ID")}</td>
+                      <td className="right num">{u._count.reviewed.toLocaleString("id-ID")}</td>
+                      <td className="right num">{u._count.moderations.toLocaleString("id-ID")}</td>
                     </tr>
                   ))}
                 </tbody>
