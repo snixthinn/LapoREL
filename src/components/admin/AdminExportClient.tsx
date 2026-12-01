@@ -75,6 +75,8 @@ export function AdminExportClient({
         ? `${Math.max(1, Math.round(data.avgReviewHours * 60))} mnt`
         : `${data.avgReviewHours.toFixed(1)} jam`;
 
+  const hasFilters = Boolean(status || provinceId || period !== "all");
+
   return (
     <>
       <section className="civic-hero civic-hero-compact admin-hero">
@@ -134,13 +136,31 @@ export function AdminExportClient({
                 token pelacakan warga.
               </p>
             </div>
+            {hasFilters && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setPeriod("all");
+                  setStatus("");
+                  setProvinceId("");
+                }}
+              >
+                Reset Filter
+              </button>
+            )}
           </header>
 
-          <div className="export-controls">
+          <div className="body export-controls">
             <div className="export-fields">
-              <div>
+              <div className="field">
                 <label htmlFor="exp-period">Periode Waktu</label>
-                <select id="exp-period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+                <select
+                  id="exp-period"
+                  className="select"
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value as Period)}
+                >
                   {PERIODS.map((p) => (
                     <option key={p} value={p}>
                       {PERIOD_LABEL[p]}
@@ -149,10 +169,11 @@ export function AdminExportClient({
                 </select>
               </div>
 
-              <div>
+              <div className="field">
                 <label htmlFor="exp-status">Status Moderasi</label>
                 <select
                   id="exp-status"
+                  className="select"
                   value={status}
                   onChange={(e) => setStatus(e.target.value as "" | ReportStatus)}
                 >
@@ -165,9 +186,14 @@ export function AdminExportClient({
                 </select>
               </div>
 
-              <div>
+              <div className="field">
                 <label htmlFor="exp-prov">Provinsi</label>
-                <select id="exp-prov" value={provinceId} onChange={(e) => setProvinceId(e.target.value)}>
+                <select
+                  id="exp-prov"
+                  className="select"
+                  value={provinceId}
+                  onChange={(e) => setProvinceId(e.target.value)}
+                >
                   <option value="">Semua Provinsi (34)</option>
                   {provinces.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -178,23 +204,36 @@ export function AdminExportClient({
               </div>
             </div>
 
-            <div className="export-actions">
-              <a
-                href={`/api/admin/export?${buildQuery({ format: "csv", download: "1" })}`}
-                className="btn btn-primary"
-                download
-              >
-                <IconDownload />
-                Unduh CSV ({data?.matchingCount ?? 0})
-              </a>
-              <a
-                href={`/api/admin/export?${buildQuery({ format: "json", download: "1" })}`}
-                className="btn btn-secondary"
-                download
-              >
-                <IconDownload />
-                Unduh JSON
-              </a>
+            <div className="export-format-grid">
+              <div className="export-format-card">
+                <div className="export-format-copy">
+                  <strong>Format Spreadsheet (CSV UTF-8)</strong>
+                  <span>Cocok dibuka langsung di Microsoft Excel atau Google Sheets.</span>
+                </div>
+                <a
+                  href={`/api/admin/export?${buildQuery({ format: "csv", download: "1" })}`}
+                  className="btn btn-primary"
+                  download
+                >
+                  <IconDownload />
+                  Unduh CSV ({data?.matchingCount ?? 0})
+                </a>
+              </div>
+
+              <div className="export-format-card">
+                <div className="export-format-copy">
+                  <strong>Format Terstruktur (JSON)</strong>
+                  <span>Ideal untuk arsip sistem, integrasi data, atau analisis lanjutan.</span>
+                </div>
+                <a
+                  href={`/api/admin/export?${buildQuery({ format: "json", download: "1" })}`}
+                  className="btn btn-secondary"
+                  download
+                >
+                  <IconDownload />
+                  Unduh JSON ({data?.matchingCount ?? 0})
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -205,6 +244,11 @@ export function AdminExportClient({
               <h2>Pratinjau Data Terbaru</h2>
               <p className="hint">Menampilkan maksimal 8 baris terbaru sesuai kombinasi filter di atas.</p>
             </div>
+            {data && data.topContexts.length > 0 && (
+              <span className="pill-badge num">
+                Konteks terbanyak: {data.topContexts[0].context} ({data.topContexts[0].count})
+              </span>
+            )}
           </header>
 
           {loading ? (

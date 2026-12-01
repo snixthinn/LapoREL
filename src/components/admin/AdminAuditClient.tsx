@@ -79,6 +79,13 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
 
   const lastPage = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
+  function tabCount(value: "" | "VERIFY" | "REJECT") {
+    if (!data) return null;
+    if (value === "VERIFY") return data.summary.verified;
+    if (value === "REJECT") return data.summary.rejected;
+    return data.summary.total;
+  }
+
   return (
     <>
       <section className="civic-hero civic-hero-compact admin-hero">
@@ -133,40 +140,59 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
           </h2>
 
           <div className="tabs" role="tablist" aria-label="Filter tipe aksi moderasi">
-            {ACTION_TABS.map((t) => (
-              <button
-                key={t.label}
-                type="button"
-                role="tab"
-                aria-selected={action === t.value}
-                className="tab"
-                onClick={() => {
-                  setAction(t.value);
-                  setPage(1);
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
+            {ACTION_TABS.map((t) => {
+              const count = tabCount(t.value);
+              return (
+                <button
+                  key={t.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={action === t.value}
+                  className="tab"
+                  onClick={() => {
+                    setAction(t.value);
+                    setPage(1);
+                  }}
+                >
+                  {t.label}
+                  {count !== null && <span className="count num">{count.toLocaleString("id-ID")}</span>}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="filters">
-            <div className="filter-search">
-              <label htmlFor="audit-q" className="sr-only">
-                Cari log audit
-              </label>
+          <div className="toolbar" role="search">
+            <div className="field">
+              <label htmlFor="audit-q">Cari log audit</label>
               <input
                 id="audit-q"
                 type="search"
+                className="input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari ID laporan, provinsi, email moderator, atau alasan…"
+                placeholder="ID laporan, provinsi, email moderator, atau alasan…"
               />
+            </div>
+            <div className="field">
+              <label htmlFor="audit-action-select">Keputusan</label>
+              <select
+                id="audit-action-select"
+                className="select"
+                value={action}
+                onChange={(e) => {
+                  setAction(e.target.value as "" | "VERIFY" | "REJECT");
+                  setPage(1);
+                }}
+              >
+                <option value="">Semua keputusan</option>
+                <option value="VERIFY">Verifikasi</option>
+                <option value="REJECT">Penolakan</option>
+              </select>
             </div>
             {(action || q) && (
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary"
                 onClick={() => {
                   setAction("");
                   setSearch("");
@@ -174,7 +200,7 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
                   setPage(1);
                 }}
               >
-                Reset
+                Atur ulang filter
               </button>
             )}
           </div>
@@ -219,7 +245,7 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
                           <div className="hint">
                             {titleCase(item.report.regency.name)} · {item.report.areaContext}
                           </div>
-                          <div style={{ marginTop: 4 }}>
+                          <div style={{ marginTop: 6 }}>
                             <IntensityBadge intensity={item.report.intensity} />
                           </div>
                         </td>
@@ -233,9 +259,7 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
                               <strong>Alasan:</strong> {item.reason}
                             </div>
                           )}
-                          {item.moderatorNotes && (
-                            <div className="hint">Catatan: {item.moderatorNotes}</div>
-                          )}
+                          {item.moderatorNotes && <div className="hint">Catatan: {item.moderatorNotes}</div>}
                           {!item.reason && !item.moderatorNotes && <span className="hint">—</span>}
                         </td>
                       </tr>
@@ -245,7 +269,7 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
               </div>
 
               {lastPage > 1 && (
-                <div className="pager">
+                <div className="pagination">
                   <span className="hint num">
                     Halaman {data.page} dari {lastPage} ({data.total} entri)
                   </span>

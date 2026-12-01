@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DashboardData, ProvinceDetail } from "@/components/dashboard/types";
 import { IntensityBadge } from "@/components/ui/Badges";
-import { IconBuildings, IconCompass, IconMap, IconPencil, IconSearch } from "@/components/ui/Icons";
+import { IconBuildings, IconCompass, IconMap, IconPencil } from "@/components/ui/Icons";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/States";
 import { apiFetch } from "@/lib/client-api";
 import { INTENSITIES, INTENSITY_LABEL, PERIODS, PERIOD_LABEL, type Intensity, type Period } from "@/lib/constants";
@@ -145,35 +145,44 @@ export function RegionsDirectoryClient() {
                 </div>
               </header>
 
-              <div className="dir-toolbar">
-                <div className="dir-search">
-                  <IconSearch />
+              <div className="dir-toolbar" role="search">
+                <div className="field">
+                  <label htmlFor="dir-search">Cari Provinsi</label>
                   <input
+                    id="dir-search"
                     type="search"
+                    className="input"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari nama provinsi atau kode Kemendagri…"
-                    aria-label="Cari provinsi"
+                    placeholder="Nama provinsi atau kode Kemendagri…"
                   />
                 </div>
-                <select
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value as FilterMode)}
-                  aria-label="Filter keaktifan provinsi"
-                >
-                  <option value="all">Semua Provinsi (34)</option>
-                  <option value="active">Sudah Terdata (&gt; 0)</option>
-                  <option value="empty">Belum Ada Laporan (0)</option>
-                </select>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortMode)}
-                  aria-label="Urutkan provinsi"
-                >
-                  <option value="count">Laporan Terbanyak</option>
-                  <option value="name">Nama Provinsi (A–Z)</option>
-                  <option value="intensity">Intensitas Tertinggi</option>
-                </select>
+                <div className="field">
+                  <label htmlFor="dir-filter">Status Data</label>
+                  <select
+                    id="dir-filter"
+                    className="select"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value as FilterMode)}
+                  >
+                    <option value="all">Semua Provinsi (34)</option>
+                    <option value="active">Sudah Terdata (&gt; 0)</option>
+                    <option value="empty">Belum Ada Laporan (0)</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="dir-sort">Urutkan</label>
+                  <select
+                    id="dir-sort"
+                    className="select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as SortMode)}
+                  >
+                    <option value="count">Laporan Terbanyak</option>
+                    <option value="name">Nama Provinsi (A–Z)</option>
+                    <option value="intensity">Intensitas Tertinggi</option>
+                  </select>
+                </div>
               </div>
 
               {filteredProvinces.length === 0 ? (
@@ -231,68 +240,70 @@ export function RegionsDirectoryClient() {
                 </div>
               </header>
 
-              {detailLoading ? (
-                <LoadingState label="Memuat rincian wilayah…" />
-              ) : detail ? (
-                <div className="stack">
-                  <div className="dir-detail-banner">
-                    <span className="overline">Kode Wilayah {detail.province.id}</span>
-                    <h3>{titleCase(detail.province.name)}</h3>
-                    <div className="dir-detail-stat num">
-                      <strong>{detail.total.toLocaleString("id-ID")}</strong>
-                      <span>laporan terverifikasi</span>
-                    </div>
-                  </div>
-
-                  <div className="dir-mini-grid">
-                    {INTENSITIES.map((k) => (
-                      <div key={k} className="dir-mini-card">
-                        <span>{INTENSITY_LABEL[k]}</span>
-                        <strong className="num">{detail.intensity[k].toLocaleString("id-ID")}</strong>
+              <div className="body">
+                {detailLoading ? (
+                  <LoadingState label="Memuat rincian wilayah…" />
+                ) : detail ? (
+                  <div className="dir-detail-body">
+                    <div className="dir-detail-banner">
+                      <span className="overline">Kode Wilayah {detail.province.id}</span>
+                      <h3>{titleCase(detail.province.name)}</h3>
+                      <div className="dir-detail-stat num">
+                        <strong>{detail.total.toLocaleString("id-ID")}</strong>
+                        <span>laporan terverifikasi</span>
                       </div>
-                    ))}
-                  </div>
+                    </div>
 
-                  <div>
-                    <h4 className="dir-subhead">
-                      <IconBuildings /> Kabupaten / Kota Aktif
-                    </h4>
-                    {detail.regencies.length === 0 ? (
-                      <p className="hint">Belum ada laporan terverifikasi di provinsi ini pada periode terpilih.</p>
-                    ) : (
-                      <ul className="dir-list">
-                        {detail.regencies.map((r) => (
-                          <li key={r.id}>
-                            <span>{titleCase(r.name)}</span>
-                            <span className="row" style={{ gap: "var(--s-2)" }}>
-                              {r.dominantIntensity && <IntensityBadge intensity={r.dominantIntensity} />}
-                              <strong className="num">{r.count}</strong>
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                    <div className="dir-mini-grid">
+                      {INTENSITIES.map((k) => (
+                        <div key={k} className="dir-mini-card">
+                          <span>{INTENSITY_LABEL[k]}</span>
+                          <strong className="num">{detail.intensity[k].toLocaleString("id-ID")}</strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="dir-section">
+                      <h4 className="dir-subhead">
+                        <IconBuildings /> Kabupaten / Kota Aktif
+                      </h4>
+                      {detail.regencies.length === 0 ? (
+                        <p className="hint">Belum ada laporan terverifikasi di provinsi ini pada periode terpilih.</p>
+                      ) : (
+                        <ul className="dir-list">
+                          {detail.regencies.map((r) => (
+                            <li key={r.id}>
+                              <span>{titleCase(r.name)}</span>
+                              <span className="row" style={{ gap: "var(--s-2)" }}>
+                                {r.dominantIntensity && <IntensityBadge intensity={r.dominantIntensity} />}
+                                <strong className="num">{r.count}</strong>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+
+                    {detail.contexts.length > 0 && (
+                      <div className="dir-section">
+                        <h4 className="dir-subhead">Konteks Area</h4>
+                        <ul className="dir-list">
+                          {detail.contexts.map((c) => (
+                            <li key={c.context}>
+                              <span>{c.context}</span>
+                              <strong className="num">{c.count}</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </div>
-
-                  {detail.contexts.length > 0 && (
-                    <div>
-                      <h4 className="dir-subhead">Konteks Area</h4>
-                      <ul className="dir-list">
-                        {detail.contexts.map((c) => (
-                          <li key={c.context}>
-                            <span>{c.context}</span>
-                            <strong className="num">{c.count}</strong>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <EmptyState title="Pilih Provinsi">
-                  <span>Klik salah satu provinsi di daftar untuk melihat rincian kabupaten/kota.</span>
-                </EmptyState>
-              )}
+                ) : (
+                  <EmptyState title="Pilih Provinsi">
+                    <span>Klik salah satu provinsi di daftar untuk melihat rincian kabupaten/kota.</span>
+                  </EmptyState>
+                )}
+              </div>
             </aside>
           </div>
         ) : null}

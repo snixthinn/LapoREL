@@ -63,24 +63,27 @@ export default function GuidePage() {
                 <p className="hint">Hal yang diperiksa moderator sebelum laporan dipublikasikan ke statistik nasional.</p>
               </div>
             </header>
-            <ul className="guide-list">
-              <li>
-                <strong>Kesesuaian wilayah administratif:</strong> Provinsi, kabupaten/kota, kecamatan, serta detail
-                lokasi harus konsisten dan spesifik (bukan alamat fiktif).
-              </li>
-              <li>
-                <strong>Konteks dan catatan jelas:</strong> Deskripsi kejadian menjelaskan aktivitas atau kondisi di
-                lokasi tanpa mengandung tuduhan personal atau nama individu.
-              </li>
-              <li>
-                <strong>Bukti pendukung relevan (opsional):</strong> Jika dilampirkan, foto atau dokumen (`JPG`, `PNG`,
-                `PDF` maks. 5 MB) selaras dengan keterangan waktu dan tempat.
-              </li>
-              <li>
-                <strong>Alasan umum penolakan:</strong> Informasi terlalu kabur, duplikat pengiriman berulang, mencantumkan
-                data pribadi pihak lain, atau bukti tidak terkait lokasi.
-              </li>
-            </ul>
+            <div className="body">
+              <ul className="guide-list">
+                <li>
+                  <strong>Kesesuaian wilayah administratif:</strong> Provinsi, kabupaten/kota, kecamatan, serta detail
+                  lokasi harus konsisten dan spesifik (bukan alamat fiktif).
+                </li>
+                <li>
+                  <strong>Konteks dan catatan jelas:</strong> Deskripsi kejadian menjelaskan aktivitas atau kondisi di
+                  lokasi tanpa mengandung tuduhan personal atau nama individu.
+                </li>
+                <li>
+                  <strong>Bukti pendukung relevan (opsional):</strong> Jika dilampirkan, foto atau dokumen (
+                  <code>JPG</code>, <code>PNG</code>, <code>PDF</code> maks. 5 MB) selaras dengan keterangan waktu dan
+                  tempat.
+                </li>
+                <li>
+                  <strong>Alasan umum penolakan:</strong> Informasi terlalu kabur, duplikat pengiriman berulang,
+                  mencantumkan data pribadi pihak lain, atau bukti tidak terkait lokasi.
+                </li>
+              </ul>
+            </div>
           </article>
 
           <article className="panel-card">
@@ -92,25 +95,27 @@ export default function GuidePage() {
                 <p className="hint">Desain arsitektur yang melindungi identitas warga dan integritas bukti.</p>
               </div>
             </header>
-            <ul className="guide-list">
-              <li>
-                <strong>Nama pelapor bersifat opsional:</strong> Warga dapat mengirim observasi secara anonim penuh dan
-                identitas opsional tidak pernah ditampilkan di dashboard publik.
-              </li>
-              <li>
-                <strong>Berkas bukti terisolasi:</strong> Lampiran disimpan pada penyimpanan privat yang hanya dapat
-                diakses administrator terautentikasi saat proses moderasi.
-              </li>
-              <li>
-                <strong>Kode pelacakan satu kali:</strong> Setelah mengirim laporan, sistem menerbitkan ID laporan
-                (`GT-YYYYMMDD-XXXXXX`) dan kode akses 8 karakter untuk memantau progres di{" "}
-                <Link href="/cek-status">Cek Status</Link>.
-              </li>
-              <li>
-                <strong>Larangan doxing:</strong> Jangan mencantumkan nama lengkap, nomor identitas, pelat nomor pribadi,
-                atau foto wajah seseorang secara dekat pada catatan pengamatan.
-              </li>
-            </ul>
+            <div className="body">
+              <ul className="guide-list">
+                <li>
+                  <strong>Nama pelapor bersifat opsional:</strong> Warga dapat mengirim observasi secara anonim penuh
+                  dan identitas opsional tidak pernah ditampilkan di dashboard publik.
+                </li>
+                <li>
+                  <strong>Berkas bukti terisolasi:</strong> Lampiran disimpan pada penyimpanan privat yang hanya dapat
+                  diakses administrator terautentikasi saat proses moderasi.
+                </li>
+                <li>
+                  <strong>Kode pelacakan satu kali:</strong> Setelah mengirim laporan, sistem menerbitkan ID laporan (
+                  <code>GT-YYYYMMDD-XXXXXX</code>) dan kode akses 8 karakter untuk memantau progres di{" "}
+                  <Link href="/cek-status">Cek Status</Link>.
+                </li>
+                <li>
+                  <strong>Larangan doxing:</strong> Jangan mencantumkan nama lengkap, nomor identitas, pelat nomor
+                  pribadi, atau foto wajah seseorang secara dekat pada catatan pengamatan.
+                </li>
+              </ul>
+            </div>
           </article>
 
           <article className="panel-card">
@@ -122,17 +127,19 @@ export default function GuidePage() {
                 <p className="hint">Digunakan saat mengisi formulir dan untuk agregasi peta choropleth nasional.</p>
               </div>
             </header>
-            <div className="guide-tiers">
-              {INTENSITIES.map((level) => (
-                <div key={level} className="guide-tier-item">
-                  <div className="guide-tier-head">
-                    <i className={`swatch-dot int-${level}`} aria-hidden="true" />
-                    <strong>{INTENSITY_LABEL[level]}</strong>
-                    <span className="mono muted">{level}</span>
+            <div className="body">
+              <div className="guide-tiers">
+                {INTENSITIES.map((level) => (
+                  <div key={level} className="guide-tier-item">
+                    <div className="guide-tier-head">
+                      <i className={`swatch-dot int-${level}`} aria-hidden="true" />
+                      <strong>{INTENSITY_LABEL[level]}</strong>
+                      <span className="mono muted">{level}</span>
+                    </div>
+                    <p>Perkiraan skala pengamatan: {INTENSITY_HINT[level]} di titik lokasi yang dilaporkan.</p>
                   </div>
-                  <p>Perkiraan skala pengamatan: {INTENSITY_HINT[level]} di titik lokasi yang dilaporkan.</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </article>
 
@@ -145,22 +152,25 @@ export default function GuidePage() {
                 <p className="hint">Cakupan taksonomi lokasi dan sumber data batas wilayah resmi.</p>
               </div>
             </header>
-            <p style={{ marginBottom: "var(--s-3)" }}>
-              Setiap laporan dikelompokkan ke salah satu dari 7 konteks lokasi berikut agar pola sebaran mudah
-              dianalisis:
-            </p>
-            <div className="guide-chips">
-              {AREA_CONTEXTS.map((ctx) => (
-                <span key={ctx} className="guide-chip">
-                  {ctx}
-                </span>
-              ))}
-            </div>
-            <div className="guide-callout" role="note">
-              <IconWarning />
-              <div>
-                <strong>Referensi Wilayah Kemendagri (34 Provinsi):</strong> Data batas dan hierarki kecamatan
-                mengikuti dataset referensi 34 provinsi nasional yang terhubung langsung dengan modul peta dan direktori.
+            <div className="body">
+              <p style={{ marginBottom: "var(--s-3)" }}>
+                Setiap laporan dikelompokkan ke salah satu dari 7 konteks lokasi berikut agar pola sebaran mudah
+                dianalisis:
+              </p>
+              <div className="guide-chips">
+                {AREA_CONTEXTS.map((ctx) => (
+                  <span key={ctx} className="guide-chip">
+                    {ctx}
+                  </span>
+                ))}
+              </div>
+              <div className="guide-callout" role="note">
+                <IconWarning />
+                <div>
+                  <strong>Referensi Wilayah Kemendagri (34 Provinsi):</strong> Data batas dan hierarki kecamatan
+                  mengikuti dataset referensi 34 provinsi nasional yang terhubung langsung dengan modul peta dan
+                  direktori.
+                </div>
               </div>
             </div>
           </article>

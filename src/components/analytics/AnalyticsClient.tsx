@@ -224,38 +224,44 @@ export function AnalyticsClient() {
                       </div>
                     </header>
 
-                    <div className="timeline-chart" role="img" aria-label="Grafik batang linimasa laporan terverifikasi">
-                      {data.timeline.map((b) => {
-                        const heightPct = Math.max(8, Math.round((b.total / maxBucket) * 100));
-                        const lowPct = b.total ? (b.low / b.total) * 100 : 0;
-                        const medPct = b.total ? (b.medium / b.total) * 100 : 0;
-                        const highSegPct = b.total ? (b.high / b.total) * 100 : 0;
-                        return (
-                          <div key={b.key} className="timeline-col" title={`${b.label}: ${b.total} laporan (R:${b.low}, S:${b.medium}, T:${b.high})`}>
-                            <span className="timeline-count num">{b.total}</span>
-                            <div className="timeline-bar-track">
-                              <div className="timeline-bar-stack" style={{ height: `${heightPct}%` }}>
-                                {highSegPct > 0 && <span className="tl-seg int-HIGH" style={{ height: `${highSegPct}%` }} />}
-                                {medPct > 0 && <span className="tl-seg int-MEDIUM" style={{ height: `${medPct}%` }} />}
-                                {lowPct > 0 && <span className="tl-seg int-LOW" style={{ height: `${lowPct}%` }} />}
+                    <div className="body">
+                      <div className="timeline-chart" role="img" aria-label="Grafik batang linimasa laporan terverifikasi">
+                        {data.timeline.map((b) => {
+                          const heightPct = Math.max(8, Math.round((b.total / maxBucket) * 100));
+                          const lowPct = b.total ? (b.low / b.total) * 100 : 0;
+                          const medPct = b.total ? (b.medium / b.total) * 100 : 0;
+                          const highSegPct = b.total ? (b.high / b.total) * 100 : 0;
+                          return (
+                            <div
+                              key={b.key}
+                              className="timeline-col"
+                              title={`${b.label}: ${b.total} laporan (R:${b.low}, S:${b.medium}, T:${b.high})`}
+                            >
+                              <span className="timeline-count num">{b.total}</span>
+                              <div className="timeline-bar-track">
+                                <div className="timeline-bar-stack" style={{ height: `${heightPct}%` }}>
+                                  {highSegPct > 0 && <span className="tl-seg int-HIGH" style={{ height: `${highSegPct}%` }} />}
+                                  {medPct > 0 && <span className="tl-seg int-MEDIUM" style={{ height: `${medPct}%` }} />}
+                                  {lowPct > 0 && <span className="tl-seg int-LOW" style={{ height: `${lowPct}%` }} />}
+                                </div>
                               </div>
+                              <span className="timeline-label">{b.label}</span>
                             </div>
-                            <span className="timeline-label">{b.label}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                          );
+                        })}
+                      </div>
 
-                    <div className="timeline-legend">
-                      <span>
-                        <i className="swatch-dot int-LOW" aria-hidden="true" /> Rendah
-                      </span>
-                      <span>
-                        <i className="swatch-dot int-MEDIUM" aria-hidden="true" /> Sedang
-                      </span>
-                      <span>
-                        <i className="swatch-dot int-HIGH" aria-hidden="true" /> Tinggi
-                      </span>
+                      <div className="timeline-legend">
+                        <span>
+                          <i className="swatch-dot int-LOW" aria-hidden="true" /> Rendah
+                        </span>
+                        <span>
+                          <i className="swatch-dot int-MEDIUM" aria-hidden="true" /> Sedang
+                        </span>
+                        <span>
+                          <i className="swatch-dot int-HIGH" aria-hidden="true" /> Tinggi
+                        </span>
+                      </div>
                     </div>
                   </article>
 
@@ -266,7 +272,9 @@ export function AnalyticsClient() {
                         <p className="hint">Perbandingan intensitas pengamatan pada periode terpilih.</p>
                       </div>
                     </header>
-                    <IntensityDonut breakdown={data.intensityBreakdown} total={data.overview.verified} />
+                    <div className="body">
+                      <IntensityDonut breakdown={data.intensityBreakdown} total={data.overview.verified} />
+                    </div>
                   </article>
                 </div>
 
@@ -321,11 +329,13 @@ export function AnalyticsClient() {
                         <p className="hint">Peringkat volume laporan terverifikasi tertinggi secara nasional.</p>
                       </div>
                     </header>
-                    <RegionalDistributionChart
-                      provinces={data.topProvinces}
-                      selectedId={null}
-                      onSelect={() => undefined}
-                    />
+                    <div className="body">
+                      <RegionalDistributionChart
+                        provinces={data.topProvinces}
+                        selectedId={null}
+                        onSelect={() => undefined}
+                      />
+                    </div>
                   </article>
                 </div>
               </>
