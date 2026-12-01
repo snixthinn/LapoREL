@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// SQLite for local development. For production switch provider to "postgresql",
+// replace the String-typed enums with native enums, and run a fresh migration.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Province {
+  id        String    @id // Kemendagri code, e.g. "13"
+  name      String
+  regencies Regency[]
+  reports   Report[]
+}
+
+model Regency {
+  id         String     @id
+  name       String
+  provinceId String
+  province   Province   @relation(fields: [provinceId], references: [id])
+  districts  District[]
+  reports    Report[]
+
+  @@index([provinceId])
+}
+
+model District {
+  id        String   @id
+  name      String
+  regencyId String
+  regency   Regency  @relation(fields: [regencyId], references: [id])
+  reports   Report[]
+
+  @@index([regencyId])
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  passwordHash String
+  role         String          @default("ADMIN") // ADMIN
+  createdAt    DateTime        @default(now())
+  moderations  ModerationLog[]
+  reviewed     Report[]
+}
+
+model Report {
+  id              String   @id @default(cuid())
+  code            String   @unique // public identifier, e.g. GT-20261201-A3F9K2
+  status          String   @default("PENDING") // PENDING | VERIFIED | REJECTED
+  provinceId      String
+  regencyId       String
+  districtId      String
+  locationDetail  String
+  intensity       String // LOW | MEDIUM | HIGH
+  areaContext     String
+  notes           String
+  reporterName    String? // optional, never exposed publicly
+  accuracyDeclared Boolean @default(true)
+  evidenceKey     String? // file name inside private storage
+  evidenceName    String?
+  evidenceMime    String?
+  evidenceSize    Int?
+  submissionKey   String   @unique // client-generated idempotency key
+  createdAt         DateTime @default(now())
+  reviewedAt        DateTime?
+  reviewedById      String?
+  rejectionReason   String?
+  moderatorNotes    String? // internal notes recorded by moderator, never exposed publicly
+  trackingTokenHash String? // SHA-256 hash of one-time citizen tracking access token
+
+  province   Province @relation(fields: [provinceId], references: [id])
+  regency    Regency  @relation(fields: [regencyId], references: [id])
+  district   District @relation(fields: [districtId], references: [id])
+  reviewedBy User?    @relation(fields: [reviewedById], references: [id])
+  moderation ModerationLog[]
+
+  @@index([status, provinceId])
+  @@index([status, regencyId])
+  @@index([createdAt])
+}
+
+model ModerationLog {
+  id             String   @id @default(cuid())
+  reportId       String
+  adminId        String
+  action         String // VERIFY | REJECT
+  previousStatus String
+  newStatus      String
+  reason         String?
+  moderatorNotes String?
+  createdAt      DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id])
+  admin  User   @relation(fields: [adminId], references: [id])
+
+  @@index([reportId])
+}

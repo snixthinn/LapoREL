@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+storage
+*.db
+*.db-journal
+tsconfig.tsbuildinfo
+next-env.d.ts
