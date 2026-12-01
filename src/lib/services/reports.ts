@@ -122,21 +122,20 @@ export const PAGE_SIZE = 10;
 export type AdminListFilters = { q?: string; provinceId?: string; status?: "PENDING" | "VERIFIED" | "REJECTED"; page: number };
 
 export async function listAdminReports({ q, provinceId, status, page }: AdminListFilters) {
-  const where: Prisma.ReportWhereInput = {
-    ...(provinceId ? { provinceId } : {}),
-    ...(status ? { status } : {}),
-    ...(q
-      ? {
-          OR: [
-            { code: { contains: q.toUpperCase() } },
-            { locationDetail: { contains: q } },
-            { province: { name: { contains: q.toUpperCase() } } },
-            { regency: { name: { contains: q.toUpperCase() } } },
-            { district: { name: { contains: q.toUpperCase() } } },
-          ],
-        }
-      : {}),
-  };
+  const where: Prisma.ReportWhereInput = {};
+  if (provinceId) where.provinceId = provinceId;
+  if (status) where.status = status;
+  if (q) {
+    const ci = (value: string) => ({ contains: value, mode: "insensitive" as const });
+    const upper = q.toUpperCase();
+    where.OR = [
+      { code: ci(upper) },
+      { locationDetail: ci(q) },
+      { province: { name: ci(upper) } },
+      { regency: { name: ci(upper) } },
+      { district: { name: ci(upper) } },
+    ];
+  }
   const [total, items] = await Promise.all([
     db.report.count({ where }),
     db.report.findMany({

@@ -2,10 +2,9 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// SQLite for local development. For production switch provider to "postgresql",
-// replace the String-typed enums with native enums, and run a fresh migration.
+// PostgreSQL datasource for production (Vercel / Neon / Supabase) and local Postgres.
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -98,4 +97,10 @@ model ModerationLog {
   admin  User   @relation(fields: [adminId], references: [id])
 
   @@index([reportId])
+}
+
+model EvidenceFile {
+  key       String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
 }

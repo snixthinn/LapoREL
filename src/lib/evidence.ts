@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { EVIDENCE_MAX_BYTES } from "@/lib/constants";
+import { db } from "@/lib/db";
 import { invalid } from "@/lib/errors";
 
 const STORAGE_DIR = () => path.resolve(process.env.EVIDENCE_DIR || path.join(process.cwd(), "storage", "evidence"));
@@ -32,8 +33,9 @@ export async function validateEvidence(file: File): Promise<{ bytes: Uint8Array;
 
 export async function saveEvidence(file: File, bytes: Uint8Array, type: Detected): Promise<StoredEvidence> {
   const key = `${randomUUID()}.${type.ext}`;
-  await mkdir(STORAGE_DIR(), { recursive: true });
-  await writeFile(path.join(STORAGE_DIR(), key), bytes);
+  await db.evidenceFile.create({
+    data: { key, data: Buffer.from(bytes) },
+  });
   const name = file.name.replace(/[^\w.\- ]/g, "_").slice(0, 120) || `bukti.${type.ext}`;
   return { key, name, mime: type.mime, size: bytes.byteLength };
 }
@@ -41,5 +43,10 @@ export async function saveEvidence(file: File, bytes: Uint8Array, type: Detected
 export async function readEvidence(key: string): Promise<Buffer> {
   // Keys are generated server-side; reject anything that could traverse paths.
   if (!/^[0-9a-f-]{36}\.(jpg|png|pdf)$/.test(key)) throw invalid("Kunci berkas tidak valid.");
+  const record = await db.evidenceFile.findUnique({
+    where: { key },
+    select: { data: true },
+  });
+  if (record) return Buffer.from(record.data);
   return readFile(path.join(STORAGE_DIR(), key));
 }
