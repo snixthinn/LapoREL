@@ -41,7 +41,7 @@ export function AdminExportClient({
   const [error, setError] = useState<string | null>(null);
 
   const buildQuery = useCallback(
-    (extra?: { format?: "csv" | "json"; download?: "1" }) => {
+    (extra?: { format?: "xlsx" | "pdf"; download?: "1" }) => {
       const params = new URLSearchParams({ period });
       if (status) params.set("status", status);
       if (provinceId) params.set("provinceId", provinceId);
@@ -85,7 +85,7 @@ export function AdminExportClient({
             <div className="civic-hero-copy">
               <h1>Laporan &amp; Ekspor Data</h1>
               <p>
-                Evaluasi metrik respons moderasi dan unduh rekapitulasi laporan terfilter (CSV/JSON) untuk kebutuhan
+                Evaluasi metrik respons moderasi dan unduh rekapitulasi laporan terfilter (PDF / Excel) untuk kebutuhan
                 pelaporan resmi. Sesi aktif: {adminEmail}.
               </p>
             </div>
@@ -207,31 +207,31 @@ export function AdminExportClient({
             <div className="export-format-grid">
               <div className="export-format-card">
                 <div className="export-format-copy">
-                  <strong>Format Spreadsheet (CSV UTF-8)</strong>
-                  <span>Cocok dibuka langsung di Microsoft Excel atau Google Sheets.</span>
+                  <strong>Format Dokumen (PDF)</strong>
+                  <span>Laporan siap cetak berformat A4 landscape dengan kop LapoRel dan tabel terstruktur.</span>
                 </div>
                 <a
-                  href={`/api/admin/export?${buildQuery({ format: "csv", download: "1" })}`}
+                  href={`/api/admin/export?${buildQuery({ format: "pdf", download: "1" })}`}
                   className="btn btn-primary"
                   download
                 >
                   <IconDownload />
-                  Unduh CSV ({data?.matchingCount ?? 0})
+                  Unduh PDF ({data?.matchingCount ?? 0})
                 </a>
               </div>
 
               <div className="export-format-card">
                 <div className="export-format-copy">
-                  <strong>Format Terstruktur (JSON)</strong>
-                  <span>Ideal untuk arsip sistem, integrasi data, atau analisis lanjutan.</span>
+                  <strong>Format Excel (XLSX)</strong>
+                  <span>Workbook Microsoft Excel dengan sheet Laporan &amp; Ringkasan siap olah.</span>
                 </div>
                 <a
-                  href={`/api/admin/export?${buildQuery({ format: "json", download: "1" })}`}
+                  href={`/api/admin/export?${buildQuery({ format: "xlsx", download: "1" })}`}
                   className="btn btn-secondary"
                   download
                 >
                   <IconDownload />
-                  Unduh JSON ({data?.matchingCount ?? 0})
+                  Unduh Excel ({data?.matchingCount ?? 0})
                 </a>
               </div>
             </div>

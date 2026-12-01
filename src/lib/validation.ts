@@ -84,7 +84,7 @@ export const adminExportQuerySchema = z.object({
   status: z.enum(STATUSES).optional(),
   provinceId: z.string().optional(),
   period: z.enum(PERIODS).default("all"),
-  format: z.enum(["csv", "json"]).default("csv"),
+  format: z.enum(["xlsx", "pdf"]).default("xlsx"),
   download: z.enum(["0", "1"]).default("0"),
 });
 
