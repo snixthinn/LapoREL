@@ -261,11 +261,10 @@ export function AdminExportClient({
             </EmptyState>
           ) : (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data table-spacious">
                 <thead>
                   <tr>
-                    <th>Kode</th>
-                    <th>Masuk</th>
+                    <th>ID / Waktu</th>
                     <th>Wilayah</th>
                     <th>Konteks</th>
                     <th>Intensitas</th>
@@ -276,15 +275,17 @@ export function AdminExportClient({
                 <tbody>
                   {data.preview.map((row) => (
                     <tr key={row.code}>
-                      <td className="mono" style={{ whiteSpace: "nowrap" }}>
-                        {row.code}
-                      </td>
-                      <td className="num" style={{ whiteSpace: "nowrap" }}>
-                        {formatDateTime(row.createdAt)}
+                      <td>
+                        <div className="cell-group">
+                          <span className="mono">{row.code}</span>
+                          <span className="cell-sub num">{formatDateTime(row.createdAt)}</span>
+                        </div>
                       </td>
                       <td>
-                        <strong>{titleCase(row.province.name)}</strong>
-                        <span className="cell-sub">{titleCase(row.regency.name)}</span>
+                        <div className="cell-group">
+                          <strong>{titleCase(row.province.name)}</strong>
+                          <span className="cell-sub">{titleCase(row.regency.name)}</span>
+                        </div>
                       </td>
                       <td>{row.areaContext}</td>
                       <td>

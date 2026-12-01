@@ -289,7 +289,7 @@ export function AnalyticsClient() {
                       </div>
                     </header>
                     <div className="table-wrap">
-                      <table className="data">
+                      <table className="data table-spacious">
                         <thead>
                           <tr>
                             <th>Konteks Area</th>

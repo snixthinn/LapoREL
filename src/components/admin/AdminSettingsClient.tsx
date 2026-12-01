@@ -144,7 +144,7 @@ export function AdminSettingsClient({ adminEmail }: { adminEmail: string }) {
             <ErrorState message={error} onRetry={load} />
           ) : data ? (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data table-spacious">
                 <thead>
                   <tr>
                     <th>Email Administrator</th>

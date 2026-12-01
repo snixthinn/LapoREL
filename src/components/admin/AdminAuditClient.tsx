@@ -220,11 +220,10 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
           ) : (
             <>
               <div className="table-wrap">
-                <table className="data">
+                <table className="data table-spacious">
                   <thead>
                     <tr>
-                      <th>Waktu</th>
-                      <th>ID Laporan</th>
+                      <th>ID / Waktu</th>
                       <th>Wilayah &amp; Konteks</th>
                       <th>Keputusan</th>
                       <th>Moderator</th>
@@ -234,16 +233,18 @@ export function AdminAuditClient({ adminEmail }: { adminEmail: string }) {
                   <tbody>
                     {data.items.map((item) => (
                       <tr key={item.id}>
-                        <td className="num" style={{ whiteSpace: "nowrap" }}>
-                          {formatDateTime(item.createdAt)}
-                        </td>
-                        <td className="mono">{item.report.code}</td>
                         <td>
-                          <div>
-                            <strong>{titleCase(item.report.province.name)}</strong>
+                          <div className="cell-group">
+                            <span className="mono">{item.report.code}</span>
+                            <span className="cell-sub num">{formatDateTime(item.createdAt)}</span>
                           </div>
-                          <div className="hint">
-                            {titleCase(item.report.regency.name)} · {item.report.areaContext}
+                        </td>
+                        <td>
+                          <div className="cell-group">
+                            <strong>{titleCase(item.report.province.name)}</strong>
+                            <span className="cell-sub">
+                              {titleCase(item.report.regency.name)} · {item.report.areaContext}
+                            </span>
                           </div>
                           <div style={{ marginTop: 6 }}>
                             <IntensityBadge intensity={item.report.intensity} />

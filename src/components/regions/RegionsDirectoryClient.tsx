@@ -191,7 +191,7 @@ export function RegionsDirectoryClient() {
                 </EmptyState>
               ) : (
                 <div className="table-wrap">
-                  <table className="data dir-table">
+                  <table className="data table-spacious dir-table">
                     <thead>
                       <tr>
                         <th>Kode</th>
