@@ -11,10 +11,14 @@ export const POST = route(async (req) => {
   if (!form) throw invalid("Format permintaan tidak valid.");
 
   const parsed = reportInputSchema.safeParse(Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")));
-  if (!parsed.success) throw invalid("Data laporan belum lengkap atau tidak valid.", fieldErrors(parsed.error));
-
   const evidence = form.get("evidence");
   const file = evidence instanceof File && evidence.size > 0 ? evidence : null;
+
+  if (!parsed.success || !file) {
+    const fields = parsed.success ? {} : fieldErrors(parsed.error);
+    if (!file) fields.evidence = "Foto atau berkas bukti wajib diunggah.";
+    throw invalid("Data laporan belum lengkap atau tidak valid.", fields);
+  }
 
   const result = await createReport(parsed.data, file);
   return ok(

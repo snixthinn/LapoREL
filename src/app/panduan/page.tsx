@@ -89,8 +89,8 @@ export default function GuidePage() {
                   lokasi tanpa mengandung tuduhan personal atau nama individu.
                 </li>
                 <li>
-                  <strong>Bukti pendukung relevan (opsional):</strong> Jika dilampirkan, foto atau dokumen (
-                  <code>JPG</code>, <code>PNG</code>, <code>PDF</code> maks. 5 MB) selaras dengan keterangan waktu dan
+                  <strong>Bukti pendukung wajib &amp; relevan:</strong> Setiap laporan wajib melampirkan foto atau dokumen (
+                  <code>JPG</code>, <code>PNG</code>, <code>PDF</code> maks. 5 MB) yang selaras dengan keterangan waktu dan
                   tempat.
                 </li>
                 <li>

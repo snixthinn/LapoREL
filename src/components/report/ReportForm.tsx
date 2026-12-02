@@ -173,9 +173,13 @@ export function ReportForm() {
     if (values.locationDetail.trim().length < 5) e.locationDetail = "Detail lokasi minimal 5 karakter.";
     if (!values.intensity) e.intensity = "Pilih intensitas pengamatan.";
     if (!values.areaContext) e.areaContext = "Pilih konteks area.";
-    if (values.notes.trim().length < 10) e.notes = "Catatan pengamatan minimal 10 karakter.";
+    if (!values.notes || values.notes.trim().length < 10) e.notes = "Catatan pengamatan minimal 10 karakter.";
+    if (!file && !errors.evidence) {
+      e.evidence = "Foto atau berkas bukti laporan wajib diunggah.";
+    } else if (errors.evidence) {
+      e.evidence = errors.evidence;
+    }
     if (!values.accuracyDeclared) e.accuracyDeclared = "Pernyataan kebenaran wajib disetujui.";
-    if (errors.evidence) e.evidence = errors.evidence;
     return e;
   }
 
@@ -363,9 +367,9 @@ export function ReportForm() {
   const step2Done = Boolean(values.intensity && values.areaContext && values.notes.trim().length >= 10);
   const step3Done = Boolean(file);
   const step4Done = Boolean(values.accuracyDeclared);
-  const requiredDone = [step1Done, step2Done, step4Done].filter(Boolean).length;
-  const progressPct = Math.round((requiredDone / 3) * 100);
-  const activeStep = !step1Done ? 1 : !step2Done ? 2 : !step4Done ? 4 : 4;
+  const requiredDone = [step1Done, step2Done, step3Done, step4Done].filter(Boolean).length;
+  const progressPct = Math.round((requiredDone / 4) * 100);
+  const activeStep = !step1Done ? 1 : !step2Done ? 2 : !step3Done ? 3 : 4;
 
   const hasAnyInput = Boolean(
     values.provinceId ||
@@ -396,7 +400,7 @@ export function ReportForm() {
       num: 3,
       id: "sec-3",
       title: "Bukti Pendukung",
-      status: file ? file.name : "Opsional",
+      status: file ? file.name : "Wajib diunggah",
       done: step3Done,
     },
     {
@@ -761,9 +765,9 @@ export function ReportForm() {
                 </span>
                 <div>
                   <h2 id="s3">
-                    Bukti Pendukung <span className="optional-tag">Opsional</span>
+                    Bukti Pendukung<span className="req" aria-hidden="true">*</span>
                   </h2>
-                  <p className="hint">Lampirkan foto lokasi umum atau dokumen pendukung untuk mempercepat verifikasi.</p>
+                  <p className="hint">Wajib melampirkan foto lokasi umum atau dokumen pendukung untuk proses verifikasi.</p>
                 </div>
               </header>
               <div className="body stack">
@@ -788,8 +792,10 @@ export function ReportForm() {
                       ref={fileInput}
                       className="sr-only"
                       type="file"
+                      required
                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                       onChange={(e) => chooseFile(e.target.files?.[0])}
+                      aria-invalid={errors.evidence ? true : undefined}
                       aria-describedby="e-evidence h-evidence"
                     />
                     <span className="upload-emblem" aria-hidden="true">

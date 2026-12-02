@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { AppError, conflict, notFound } from "@/lib/errors";
+import { AppError, conflict, invalid, notFound } from "@/lib/errors";
 import { assertRegionHierarchy } from "@/lib/services/regions";
 import { saveEvidence, validateEvidence } from "@/lib/evidence";
 import { generateTrackingToken, hashTrackingToken, verifyTrackingToken } from "@/lib/tracking";
@@ -37,11 +37,13 @@ export async function createReport(input: ReportInput, file: File | null) {
 
   await assertRegionHierarchy(input.provinceId, input.regencyId, input.districtId);
 
-  let evidence: Awaited<ReturnType<typeof saveEvidence>> | null = null;
-  if (file) {
-    const { bytes, type } = await validateEvidence(file);
-    evidence = await saveEvidence(file, bytes, type);
+  if (!file) {
+    throw invalid("Foto atau berkas bukti laporan wajib diunggah.", {
+      evidence: "Foto atau berkas bukti wajib diunggah.",
+    });
   }
+  const { bytes, type } = await validateEvidence(file);
+  const evidence = await saveEvidence(file, bytes, type);
 
   const trackingToken = generateTrackingToken();
   const trackingTokenHash = hashTrackingToken(trackingToken);
